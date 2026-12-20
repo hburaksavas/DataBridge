@@ -1,8 +1,8 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
  <modelVersion>4.0.0</modelVersion>
  <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.7</version><relativePath/></parent>
- <groupId>com.databridge</groupId><artifactId>databridge-desktop</artifactId><version>0.6.0</version>
- <properties><java.version>21</java.version><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
+ <groupId>com.databridge</groupId><artifactId>databridge-desktop</artifactId><version>0.6.1</version>
+ <properties><java.version>21</java.version><skipTests>false</skipTests><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
  <dependencies>
   <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
   <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
@@ -14,7 +14,13 @@
  </dependencies>
  <build><plugins>
  <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-resources-plugin</artifactId><executions><execution><id>react-ui</id><phase>process-resources</phase><goals><goal>copy-resources</goal></goals><configuration><outputDirectory>${project.build.outputDirectory}/static</outputDirectory><resources><resource><directory>${project.build.directory}/frontend</directory></resource></resources></configuration></execution></executions></plugin>
- <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><configuration><archive><manifest><mainClass>com.databridge.DesktopLauncher</mainClass><addClasspath>true</addClasspath><classpathPrefix>lib/</classpathPrefix></manifest></archive></configuration></plugin>
- <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId><version>3.8.1</version><executions><execution><id>dependencies</id><phase>package</phase><goals><goal>copy-dependencies</goal></goals><configuration><outputDirectory>${project.build.directory}/package/lib</outputDirectory><includeScope>runtime</includeScope></configuration></execution></executions></plugin>
+ <!-- Arayuzu Maven icinden derler; Node.js 22.12+ PATH'te olmalidir. -->
+ <plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.5.0</version><configuration><workingDirectory>${project.basedir}/../frontend</workingDirectory></configuration><executions>
+  <execution><id>frontend-install</id><phase>generate-resources</phase><goals><goal>exec</goal></goals><configuration><executable>npm.cmd</executable><arguments><argument>ci</argument><argument>--no-audit</argument><argument>--no-fund</argument></arguments></configuration></execution>
+  <execution><id>frontend-build</id><phase>generate-resources</phase><goals><goal>exec</goal></goals><configuration><executable>npm.cmd</executable><arguments><argument>run</argument><argument>build</argument></arguments></configuration></execution>
+  <execution><id>frontend-test</id><phase>test</phase><goals><goal>exec</goal></goals><configuration><skip>${skipTests}</skip><executable>node</executable><arguments><argument>--experimental-strip-types</argument><argument>--test</argument><argument>scripts/errors.test.mjs</argument></arguments></configuration></execution>
+ </executions></plugin>
+ <!-- Tum bagimliliklari iceren, java -jar ile calisan tek JAR uretir. -->
+ <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId><configuration><mainClass>com.databridge.DesktopLauncher</mainClass></configuration></plugin>
  </plugins></build>
 </project>

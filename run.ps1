@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'jdk.ps1')
 Initialize-DataBridgeJdk
-$jar = Join-Path $PSScriptRoot 'app\target\package\databridge-desktop-0.6.0.jar'
+$jar = Join-Path $PSScriptRoot 'app\target\databridge-desktop-0.6.1.jar'
 if (-not (Test-Path -LiteralPath $jar)) {
     throw 'Once .\build.ps1 -NoPackage ile uygulamayi derleyin.'
 }

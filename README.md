@@ -81,7 +81,7 @@ Repo kökünden EXE üretmeden temiz derlemeyi, ön yüz sözleşme testlerini v
 .\build.ps1 -NoPackage
 ```
 
-Bu komut Java paketini ve bağımlılıklarını hazırlar; yeni EXE veya `latest-build.txt` üretmez. Hazırlanan JAR'ı aynı JDK seçimiyle çalıştırmak için:
+Bu komut dağıtılabilir tek JAR dosyasını (`app/target/databridge-desktop-0.6.1.jar`) hazırlar; yeni EXE veya `latest-build.txt` üretmez. Hazırlanan JAR'ı aynı JDK seçimiyle çalıştırmak için:
 
 ```powershell
 .\run.ps1
@@ -102,7 +102,25 @@ Bu komutlar ilk kurulumdaki bağımlılıkların indirilmiş olmasını gerektir
 
 Java 21 çalışma ortamı pakete dahildir; kullanıcı makinesinde Java kurulumu gerekmez. EXE tek başına taşınmaz: `app` ve `runtime` klasörleriyle birlikte kopyalayın. Windows x64 ve Microsoft Edge WebView2 Runtime gerekir. Paket bir kurulum sihirbazı değil, taşınabilir uygulama klasörüdür.
 
+### JAR olarak çalıştırma ve dağıtma
+
+`app/target/databridge-desktop-0.6.1.jar` arayüzü ve tüm bağımlılıkları içerir; tek dosya olarak kopyalanabilir. Hedef makinede Windows x64, **Java 21 (x64)** ve Microsoft Edge WebView2 Runtime bulunmalıdır; Node.js ve Maven gerekmez.
+
+```powershell
+java -jar databridge-desktop-0.6.1.jar
+```
+
+Konsol penceresi olmadan açmak için `java` yerine `javaw` kullanın.
+
 ## Derleme
+
+JAR doğrudan Maven ile üretilebilir. Maven'ın JDK 21 kullanması (`JAVA_HOME`) ve Node.js 22.12+ sürümünün PATH'te olması gerekir; arayüz derlemesi ve testler Maven içinde çalışır:
+
+```powershell
+mvn -f app/pom.xml clean package
+```
+
+Testleri atlamak için `-DskipTests` ekleyin. JAR ile birlikte EXE paketini de üretmek için `build.ps1` kullanın.
 
 Windows x64 üzerinde JDK 21 ve Node.js 22.12+ (veya uygun daha yeni sürüm) gerekir:
 
@@ -110,7 +128,7 @@ Windows x64 üzerinde JDK 21 ve Node.js 22.12+ (veya uygun daha yeni sürüm) ge
 .\build.ps1
 ```
 
-Script gerektiğinde Maven 3.9.9 indirip SHA512 kontrolü yapar. Önceki Java derleme çıktılarını temizler, `npm ci`, ön yüz sözleşme testleri, TypeScript/React üretim derlemesi ve Java testlerini çalıştırır. jpackage ile tarihli `dist` klasörüne EXE ve çalışma ortamını üretir. Yalnızca doğrulama için `./build.ps1 -NoPackage` kullanılabilir. İlk derlemede internet erişimi gerekir. Node/npm ve Maven son kullanıcı paketinde gerekmez.
+Script gerektiğinde Maven 3.9.9 indirip SHA512 kontrolü yapar. Maven üzerinden önceki Java derleme çıktılarını temizler; `npm ci`, TypeScript/React üretim derlemesi, Java testleri ve ön yüz sözleşme testlerini çalıştırıp tek JAR üretir. jpackage ile tarihli `dist` klasörüne EXE ve çalışma ortamını üretir. Yalnızca doğrulama için `./build.ps1 -NoPackage` kullanılabilir. İlk derlemede internet erişimi gerekir. Node/npm ve Maven son kullanıcı paketinde gerekmez.
 
 ## v0.6 çalışan özellikler
 
